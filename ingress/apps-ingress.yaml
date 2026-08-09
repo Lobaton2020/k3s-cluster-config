@@ -1,0 +1,101 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: apps-ingress
+  namespace: prod
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - finanzas.andreslobaton.top
+        - mcp-finanzas.andreslobaton.top
+        - tomanotas.andreslobaton.top
+        - cronogramas-mcp.andreslobaton.top
+        - andreslobaton.top
+        - openclaw.andreslobaton.top
+        - www.andreslobaton.top
+        - crons-graphql.andreslobaton.top
+      secretName: apps-tls
+  rules:
+    - host: finanzas.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: manejo-finanzas
+                port:
+                  number: 3001
+    - host: mcp-finanzas.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: manejo-finanzas-mcp
+                port:
+                  number: 8000
+    - host: tomanotas.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: tomanotas
+                port:
+                  number: 3002
+    - host: cronogramas-mcp.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cronogramas-mcp
+                port:
+                  number: 3003
+    - host: andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portafolio
+                port:
+                  number: 3004
+    - host: www.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portafolio
+                port:
+                  number: 3004
+    - host: openclaw.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: openclaw
+                port:
+                  number: 3005
+    - host: crons-graphql.andreslobaton.top
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cronogramas-api
+                port:
+                  number: 3000

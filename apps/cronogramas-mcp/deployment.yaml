@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cronogramas-mcp
+  namespace: prod
+  labels:
+    app: cronogramas-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cronogramas-mcp
+  template:
+    metadata:
+      labels:
+        app: cronogramas-mcp
+    spec:
+      containers:
+        - name: node-app
+          image: aflobaton/cronogramas-mcp:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: cronogramas-mcp-config
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          volumeMounts:
+            - name: env-file
+              mountPath: /app/.env
+              subPath: .env
+              readOnly: true
+      volumes:
+        - name: env-file
+          secret:
+            secretName: tomanotas-secrets

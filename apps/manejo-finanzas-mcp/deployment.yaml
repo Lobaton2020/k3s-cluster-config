@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: manejo-finanzas-mcp
+  namespace: prod
+  labels:
+    app: manejo-finanzas-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: manejo-finanzas-mcp
+  template:
+    metadata:
+      labels:
+        app: manejo-finanzas-mcp
+    spec:
+      containers:
+        - name: mcp-server
+          image: aflobaton/manejo-finanzas-mcp:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          livenessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            limits:
+              cpu: 200m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          volumeMounts:
+            - name: env-file
+              mountPath: /var/www/html/.env
+              subPath: .env
+              readOnly: true
+      volumes:
+        - name: env-file
+          secret:
+            secretName: manejo-finanzas-secrets

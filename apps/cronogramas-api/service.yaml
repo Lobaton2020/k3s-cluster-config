@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cronogramas-api
+  namespace: prod
+spec:
+  type: LoadBalancer
+  selector:
+    app: cronogramas-api
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      protocol: TCP

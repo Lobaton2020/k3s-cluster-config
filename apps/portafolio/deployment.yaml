@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portafolio
+  namespace: prod
+  labels:
+    app: portafolio
+spec:
+  replicas: 1
+  revisionHistoryLimit: 1
+  selector:
+    matchLabels:
+      app: portafolio
+  template:
+    metadata:
+      labels:
+        app: portafolio
+    spec:
+      initContainers:
+        - name: init-db
+          image: busybox
+          command:
+            - sh
+            - -c
+            - if [ ! -f /data/database.json ]; then echo '{}' > /data/database.json; fi
+          volumeMounts:
+            - name: database
+              mountPath: /data
+      containers:
+        - name: php-apache
+          image: aflobaton/portafolio:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: database
+              mountPath: /var/www/html/database.json
+              subPath: database.json
+      volumes:
+        - name: database
+          hostPath:
+            path: /mnt/data/portafolio
+            type: DirectoryOrCreate

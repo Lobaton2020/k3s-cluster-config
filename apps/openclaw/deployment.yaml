@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openclaw
+  namespace: prod
+  labels:
+    app: openclaw
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: openclaw
+  template:
+    metadata:
+      labels:
+        app: openclaw
+    spec:
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 0
+      containers:
+        - name: openclaw
+          image: ghcr.io/openclaw/openclaw:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 18789
+              name: http
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: HOME
+              value: /home/node
+            - name: OPENCLAW_DISABLE_BONJOUR
+              value: "1"
+            - name: PUPPETEER_CACHE_DIR
+              value: /home/node/.cache/puppeteer
+            - name: MINIMAX_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openclaw-minimax
+                  key: MINIMAX_API_KEY
+          resources:
+            limits:
+              cpu: 1500m
+              memory: 1800Mi
+            requests:
+              cpu: 300m
+              memory: 768Mi
+          volumeMounts:
+            - name: openclaw-config
+              mountPath: /home/node/.openclaw
+            - name: openclaw-workspace
+              mountPath: /home/node/.openclaw/workspace
+            - name: openclaw-credentials
+              mountPath: /home/node/.openclaw/credentials
+            - name: openclaw-cron
+              mountPath: /home/node/.openclaw/cron
+      volumes:
+        - name: openclaw-workspace
+          hostPath:
+            path: /home/proyectos/openclaw/workspace
+            type: Directory
+        - name: openclaw-credentials
+          hostPath:
+            path: /home/proyectos/openclaw/credentials
+            type: Directory
+        - name: openclaw-cron
+          hostPath:
+            path: /home/proyectos/openclaw/cron
+            type: Directory
+        - name: openclaw-config
+          hostPath:
+            path: /home/proyectos/openclaw/config
+            type: Directory

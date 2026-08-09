@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: portafolio
+  namespace: prod
+spec:
+  type: LoadBalancer
+  selector:
+    app: portafolio
+  ports:
+    - port: 3004
+      targetPort: 80
+      protocol: TCP

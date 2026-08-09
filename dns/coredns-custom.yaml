@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  andreslobaton.server: |
+    andreslobaton.top {
+      hosts {
+        192.168.20.240 crons-graphql.andreslobaton.top
+        192.168.20.240 finanzas.andreslobaton.top
+        192.168.20.240 mcp-finanzas.andreslobaton.top
+        192.168.20.240 tomanotas.andreslobaton.top
+        192.168.20.240 cronogramas-mcp.andreslobaton.top
+        192.168.20.240 andreslobaton.top
+        192.168.20.240 openclaw.andreslobaton.top
+        192.168.20.240 www.andreslobaton.top
+        fallthrough
+      }
+      forward . /etc/resolv.conf
+    }

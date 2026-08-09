@@ -1,0 +1,24 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: openclaw-reader
+rules:
+  - apiGroups: ["*"]
+    resources: ["pods", "pods/log", "pods/exec", "services", "services/status", "deployments", "replicasets", "statefulsets", "daemonsets", "namespaces", "configmaps", "secrets", "endpoints", "ingresses", "horizontalpodautoscalers", "jobs", "cronjobs"]
+    verbs: ["get", "list", "watch", "describe", "exec"]
+  - apiGroups: ["*"]
+    resources: ["*"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: openclaw-reader-binding
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: prod
+roleRef:
+  kind: ClusterRole
+  name: openclaw-reader
+  apiGroup: rbac.authorization.k8s.io

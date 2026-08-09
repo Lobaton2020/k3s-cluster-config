@@ -1,0 +1,62 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fcm-worker
+  namespace: prod
+  labels:
+    app: fcm-worker
+    component: cronogram-notifier
+spec:
+  schedule: '*/1 * * * *'
+  timeZone: America/Bogota
+  concurrencyPolicy: Forbid
+  suspend: false
+  startingDeadlineSeconds: 30
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 50
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: fcm-worker
+        spec:
+          hostNetwork: true
+          restartPolicy: OnFailure
+          serviceAccountName: fcm-worker
+          containers:
+            - name: worker
+              image: aflobaton/cronograms-worker-fcm:latest
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 10001
+              resources:
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+                requests:
+                  cpu: 25m
+                  memory: 64Mi
+              volumeMounts:
+                - name: env-file
+                  mountPath: /app/.env
+                  subPath: .env
+                  readOnly: true
+                - name: fcm-sa
+                  mountPath: /secrets
+                  readOnly: true
+          volumes:
+            - name: env-file
+              secret:
+                secretName: fcm-worker-secrets
+            - name: fcm-sa
+              secret:
+                secretName: fcm-credentials
